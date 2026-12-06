@@ -1,0 +1,99 @@
+COMMIT MESSAGE FORMAT (Conventional Commits)
+============================================
+
+STRUCTURE
+---------
+<type>[optional scope][!]: <description>
+
+[optional body]
+
+[optional footer(s)]
+
+
+HEADER RULES
+------------
+- Type: one of the types listed below
+- Scope: optional noun in parentheses naming the affected area,
+  e.g. feat(auth): or fix(parser):
+- Description: short summary after the colon and space
+    * imperative present tense ("add", not "added" or "adds")
+    * test: "This commit will <description>"
+    * start lowercase, no period at the end
+- Keep the whole header under ~50 characters (72 max)
+- Add ! before the colon to flag a breaking change: feat(api)!: ...
+
+
+BODY RULES
+----------
+- Separate from the header with one blank line
+- Explain WHY the change was made and how it differs from the old
+  behavior (the diff already shows WHAT changed)
+- Wrap lines at 72 characters
+
+
+FOOTER RULES
+------------
+- Separate from the body with one blank line
+- Issue references: Closes #123, Refs #456
+- Breaking changes: BREAKING CHANGE: <what broke and how to migrate>
+
+
+TYPES
+-----
+feat      New user-facing feature
+          feat(api): add token refresh endpoint
+
+fix       Bug fix
+          fix(login): handle empty password input
+
+refactor  Restructuring with no behavior change
+          refactor(utils): extract date formatting helper
+
+perf      Performance improvement
+          perf(db): add index to users email column
+
+docs      Documentation or comment changes only
+          docs: add setup steps to README
+
+style     Formatting only (whitespace, semicolons), no logic change
+          style: apply ruff formatting
+
+test      Adding or fixing tests
+          test(auth): add expired token unit tests
+
+build     Build system or dependency changes
+          build: pin fastapi to 0.115.0
+
+ci        CI/CD configuration changes
+          ci: run tests on pull requests
+
+chore     Routine maintenance that fits nowhere else
+          chore: update .gitignore
+
+
+FULL EXAMPLE
+------------
+fix(chat): return 502 when Ollama is unreachable
+
+Previously a connection error raised an unhandled exception and
+the client received a generic 500 response. Now httpx errors are
+caught and mapped to 502 with the upstream error in the detail
+field, which makes failures easier to diagnose.
+
+Closes #12
+
+
+BREAKING CHANGE EXAMPLE
+-----------------------
+feat(api)!: rename /chat response field to "answer"
+
+BREAKING CHANGE: the "reply" field in the /chat response is now
+"answer". Clients must update their parsing code.
+
+
+AVOID
+-----
+- Vague descriptions: "fix stuff", "update code", "wip"
+- Past tense: "added login" -> "add login"
+- Mixing unrelated changes in one commit (split them up)
+- Ending the header with a period
