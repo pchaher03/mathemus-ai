@@ -1,0 +1,56 @@
+MATHEMA — PROJECT VISION & ROADMAP
+==================================
+
+OVERVIEW
+--------
+Mathema is an AI-powered mathematics tutor designed to help students
+master math concepts through the Socratic method. Instead of handing out
+direct answers or full step-by-step solutions upfront, Mathema guides
+learners with targeted questions, hints, and conceptual nudges so they
+arrive at the solution themselves.
+
+
+CORE PHILOSOPHY (THE SOCRATIC METHOD)
+-------------------------------------
+- Never give away the final answer prematurely.
+- Diagnose where the student is stuck before offering a hint.
+- Break complex problems into smaller, manageable sub-questions.
+- Validate correct reasoning and gently redirect misconceptions.
+- Encourage mathematical intuition over rote memorization.
+
+
+CURRENT ARCHITECTURE
+--------------------
+- Backend: FastAPI (Python) serving REST endpoints (e.g., POST /chat).
+- Inference: Local LLM served via Ollama (`mightykatun/qwen2.5-math:1.5b`).
+- Approach: Backend-first development. Core API contracts, conversation
+  state, and model behavior are stabilized before building a frontend.
+
+
+DEVELOPMENT ROADMAP
+-------------------
+Phase 1: Model Fine-Tuning & Socratic Alignment (CURRENT FOCUS)
+  - Curate and format multi-turn Socratic math dialogue datasets.
+  - Fine-tune `qwen2.5-math:1.5b` (e.g., via LoRA/QLoRA) so the model
+    naturally adopts a questioning, scaffolding persona rather than
+    defaulting to direct problem-solving.
+  - Export and load the fine-tuned weights into Ollama for local testing.
+  - Evaluate responses against anti-spoiler and pedagogical benchmarks.
+
+Phase 2: Backend Core & Conversation Management
+  - Expand FastAPI endpoints to support multi-turn session history.
+  - Implement system prompt guardrails and difficulty/topic tagging.
+  - Add structured error handling, logging, and automated API tests.
+  - Support LaTeX formatting standards for clean mathematical rendering.
+
+Phase 3: Frontend & Student Experience
+  - Build a lightweight web interface connected to the FastAPI backend.
+  - Render mathematical expressions cleanly (LaTeX/KaTeX).
+  - Add student progress tracking, topic selection, and hint controls.
+
+
+NON-GOALS (FOR NOW)
+-------------------
+- Acting as a general-purpose calculator or homework-answering bot.
+- Premature cloud deployment or heavy frontend work before the fine-tuned
+  model and core API are reliable locally.
