@@ -4,7 +4,7 @@ from pathlib import Path
 import httpx
 
 API_URL = "http://127.0.0.1:8000/chat"
-OUTPUT_PATH = Path(__file__).resolve().parent.parent / "data" / "socratic_examples.jsonl"
+OUTPUT_PATH = Path(__file__).resolve().parent.parent / "data" / "phi3_socratic_examples.jsonl"
 
 def send_chat_message(message: str) -> str:
     with httpx.Client(timeout=120) as client:

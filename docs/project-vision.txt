@@ -12,45 +12,90 @@ arrive at the solution themselves.
 
 CORE PHILOSOPHY (THE SOCRATIC METHOD)
 -------------------------------------
+- Teaching method first: prioritize pedagogical scaffolding over acting as
+  an instant equation solver.
 - Never give away the final answer prematurely.
 - Diagnose where the student is stuck before offering a hint.
 - Break complex problems into smaller, manageable sub-questions.
-- Validate correct reasoning and gently redirect misconceptions.
+- Validate correct reasoning gently—and never validate flawed algebra.
 - Encourage mathematical intuition over rote memorization.
 
 
-CURRENT ARCHITECTURE
---------------------
-- Backend: FastAPI (Python) serving REST endpoints (e.g., POST /chat).
-- Inference: Local LLM served via Ollama (`mightykatun/qwen2.5-math:1.5b`).
-- Approach: Backend-first development. Core API contracts, conversation
-  state, and model behavior are stabilized before building a frontend.
+CURRENT ARCHITECTURE & REPOSITORY LAYOUT
+----------------------------------------
+- Backend: FastAPI (`main.py`) serving REST endpoints (`POST /chat`).
+- Inference: Local LLM served via Ollama (`eurecom-ds/phi-3-mini-4k-socratic`).
+- Prompting: Externalized system instructions in `prompts/socratic_tutor.txt`
+  loaded at startup.
+- Evaluation & Data Logging: Interactive CLI harness (`scripts/log_test_run.py`)
+  recording model runs and human-curated ideal Socratic replies in
+  `data/*.jsonl`.
+- Approach: Incremental, local-first systems engineering. Each subsystem is
+  built, tested, and understood step by step before introducing cloud
+  services, multi-model routing, or a frontend.
 
 
-DEVELOPMENT ROADMAP
--------------------
-Phase 1: Model Fine-Tuning & Socratic Alignment (CURRENT FOCUS)
-  - Curate and format multi-turn Socratic math dialogue datasets.
-  - Fine-tune `qwen2.5-math:1.5b` (e.g., via LoRA/QLoRA) so the model
-    naturally adopts a questioning, scaffolding persona rather than
-    defaulting to direct problem-solving.
-  - Export and load the fine-tuned weights into Ollama for local testing.
-  - Evaluate responses against anti-spoiler and pedagogical benchmarks.
-
-Phase 2: Backend Core & Conversation Management
-  - Expand FastAPI endpoints to support multi-turn session history.
-  - Implement system prompt guardrails and difficulty/topic tagging.
-  - Add structured error handling, logging, and automated API tests.
-  - Support LaTeX formatting standards for clean mathematical rendering.
-
-Phase 3: Frontend & Student Experience
-  - Build a lightweight web interface connected to the FastAPI backend.
-  - Render mathematical expressions cleanly (LaTeX/KaTeX).
-  - Add student progress tracking, topic selection, and hint controls.
+ARCHITECTURAL INSIGHTS (WHY SOCRATIC-FIRST)
+-------------------------------------------
+1. Pedagogical Alignment Over Raw Solver Reflex:
+   Small math-specialized models (e.g., `qwen2.5-math:1.5b`) exhibit strong
+   post-training priors toward full derivations and `\boxed{...}` answers
+   even under strict system prompts. Starting with a Socratic-tuned model
+   (`phi-3-mini-4k-socratic`) establishes anti-spoiler restraint out of the
+   box.
+2. Separating Persona, Accuracy, and Reference Knowledge:
+   - System prompts (`prompts/`) govern conversational rules and tone.
+   - Fine-tuning datasets (`data/*.jsonl`) refine questioning precision and
+     error detection.
+   - Reference knowledge (`knowledge/`, planned for RAG) supplies external
+     curriculum notes, formulas, and misconception patterns without bloating
+     every prompt.
+   - Math verification (planned) checks algebraic validity so Socratic
+     encouragement never reinforces a student's arithmetic or algebra slip.
 
 
-NON-GOALS (FOR NOW)
--------------------
-- Acting as a general-purpose calculator or homework-answering bot.
-- Premature cloud deployment or heavy frontend work before the fine-tuned
-  model and core API are reliable locally.
+DEVELOPMENT ROADMAP (INCREMENTAL LEARNING PATH)
+-----------------------------------------------
+Phase 1: Socratic Baseline & Dataset Curation (CURRENT FOCUS)
+- Benchmark `eurecom-ds/phi-3-mini-4k-socratic` across standardized math
+  prompts and multi-turn dialogues.
+- Log model outputs and human-written ideal Socratic responses in `.jsonl`
+  format (`scripts/log_test_run.py`).
+- Refine `prompts/socratic_tutor.txt` to eliminate hallucinated prior context
+  and sharpen step-level questioning.
+
+Phase 2: Backend Core, Session Memory & Observability
+- Add multi-turn conversation history to `POST /chat` so the tutor tracks
+  student progress across turns rather than treating each message in
+  isolation.
+- Add structured request/response logging, health checks (`/health`), and
+  automated API tests (`pytest`).
+- Standardize LaTeX formatting and configurable model selection via
+  environment variables.
+
+Phase 3: Mathematical Verification & Controlled Feedback Loop
+- Address Socratic false positives (e.g., praising an invalid algebraic step)
+  by exploring deterministic checks (SymPy) or a dedicated math-verifier
+  pass before sending a hint.
+- Design a structured user-feedback mechanism that treats student ratings as
+  noisy signals requiring verification rather than automatic ground truth.
+
+Phase 4: Local RAG & Fine-Tuning Iteration
+- Populate `knowledge/` with concise topic guides and common student
+  misconceptions; build a simple local retrieval pipeline before considering
+  cloud storage (e.g., S3).
+- Format curated `.jsonl` logs into multi-turn training pairs for LoRA/QLoRA
+  fine-tuning and evaluate against anti-spoiler and math-accuracy benchmarks.
+
+Phase 5: Frontend & Student Experience
+- Build a lightweight web client connected to the FastAPI backend with clean
+  LaTeX/KaTeX rendering, topic selection, and progressive hint controls.
+
+
+ENGINEERING GUIDELINES FOR COLLABORATORS & LLMS
+-----------------------------------------------
+- Keep changes modular, readable, and incremental so each architectural
+  layer can be understood and verified locally.
+- Follow Conventional Commits as documented in `docs/commit-format.txt`.
+- Avoid premature cloud deployment, heavy abstractions, or frontend work
+  until core backend state and tutor reliability are proven locally.
