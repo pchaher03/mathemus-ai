@@ -1,11 +1,19 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { sendChat, sendFeedback } from "./lib/api";
+
+import MathText from "./components/MathText";
 
 export default function App() {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+
+  const bottomRef = useRef(null);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages, loading]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -64,7 +72,7 @@ export default function App() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-2xl flex-col p-4">
+    <main className="mx-auto flex h-screen w-full max-w-2xl flex-col p-4">
       <header className="mb-4 flex items-center justify-between border-b pb-3">
         <h1 className="text-xl font-semibold">Mathema Socratic Tutor</h1>
         <button
@@ -76,7 +84,7 @@ export default function App() {
         </button>
       </header>
 
-      <section className="flex-1 space-y-3 overflow-y-auto pb-4">
+      <section className="min-h-0 flex-1 space-y-3 overflow-y-auto pb-4">
         {messages.map((m) => (
           <div
             key={m.id}
@@ -86,7 +94,9 @@ export default function App() {
                 : "mr-auto max-w-[85%] bg-gray-100 text-gray-900"
             }`}
           >
-            <p>{m.content}</p>
+            <div>
+              <MathText text={m.content} />
+            </div>
             {m.role === "assistant" && (
               <div className="mt-2 flex gap-2 text-xs">
                 <button
@@ -113,6 +123,7 @@ export default function App() {
         ))}
         {loading && <p className="text-sm text-gray-500">Tutor is thinking...</p>}
         {error && <p className="text-sm text-red-600">{error}</p>}
+      <div ref={bottomRef} />
       </section>
 
       <form onSubmit={handleSubmit} className="flex gap-2 border-t pt-3">
