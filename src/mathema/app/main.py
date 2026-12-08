@@ -10,8 +10,8 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 import httpx
 
-from src.mathema.app.math_verifier import equations_equivalent, expressions_equivalent
-from src.mathema.app.knowledge_retriever import retrieve_relevant_notes
+from math_verifier import equations_equivalent, expressions_equivalent
+from knowledge_retriever import retrieve_relevant_notes
 
 logging.basicConfig(
     level = logging.INFO,
