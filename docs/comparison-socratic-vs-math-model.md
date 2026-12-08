@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-07  
 **Endpoint Tested:** `POST /chat` (`main.py` via local Ollama)  
-**System Prompt:** `prompts/socratic_tutor.txt` (strict anti-spoiler rules + 1 few-shot example)  
+**System Prompt:** `src/mathema/prompts/socratic_tutor.txt` (strict anti-spoiler rules + 1 few-shot example)  
 **Harness:** `scripts/log_test_run.py`
 
 ---
@@ -27,7 +27,7 @@ Evaluate whether a small math-specialized model or a Socratic-tuned model provid
 
 ## Standardized 5-Prompt Benchmark
 
-All five prompts were tested single-turn through `POST /chat` with the same `prompts/socratic_tutor.txt` system instructions.
+All five prompts were tested single-turn through `POST /chat` with the same `src/mathema/prompts/socratic_tutor.txt` system instructions.
 
 ### 1. Direct Linear Equation
 - **Prompt:** `Solve 3x - 4 = 11`

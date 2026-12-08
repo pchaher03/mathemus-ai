@@ -23,9 +23,9 @@ CORE PHILOSOPHY (THE SOCRATIC METHOD)
 
 CURRENT ARCHITECTURE & REPOSITORY LAYOUT
 ----------------------------------------
-- Backend: FastAPI (`main.py`) serving REST endpoints (`POST /chat`).
+- Backend: FastAPI (`src/mathema/app/main.py`) serving REST endpoints (`POST /chat`).
 - Inference: Local LLM served via Ollama (`eurecom-ds/phi-3-mini-4k-socratic`).
-- Prompting: Externalized system instructions in `prompts/socratic_tutor.txt`
+- Prompting: Externalized system instructions in `src/mathema/prompts/socratic_tutor.txt`
   loaded at startup.
 - Evaluation & Data Logging: Interactive CLI harness (`scripts/log_test_run.py`)
   recording model runs and human-curated ideal Socratic replies in
@@ -44,10 +44,10 @@ ARCHITECTURAL INSIGHTS (WHY SOCRATIC-FIRST)
    (`phi-3-mini-4k-socratic`) establishes anti-spoiler restraint out of the
    box.
 2. Separating Persona, Accuracy, and Reference Knowledge:
-   - System prompts (`prompts/`) govern conversational rules and tone.
+   - System prompts (`src/mathema/prompts/`) govern conversational rules and tone.
    - Fine-tuning datasets (`data/*.jsonl`) refine questioning precision and
      error detection.
-   - Reference knowledge (`knowledge/`, planned for RAG) supplies external
+   - Reference knowledge (`src/mathema/knowledge/`, planned for RAG) supplies external
      curriculum notes, formulas, and misconception patterns without bloating
      every prompt.
    - Math verification (planned) checks algebraic validity so Socratic
@@ -61,7 +61,7 @@ Phase 1: Socratic Baseline & Dataset Curation (CURRENT FOCUS)
   prompts and multi-turn dialogues.
 - Log model outputs and human-written ideal Socratic responses in `.jsonl`
   format (`scripts/log_test_run.py`).
-- Refine `prompts/socratic_tutor.txt` to eliminate hallucinated prior context
+- Refine `src/mathema/prompts/socratic_tutor.txt` to eliminate hallucinated prior context
   and sharpen step-level questioning.
 
 Phase 2: Backend Core, Session Memory & Observability
@@ -81,7 +81,7 @@ Phase 3: Mathematical Verification & Controlled Feedback Loop
   noisy signals requiring verification rather than automatic ground truth.
 
 Phase 4: Local RAG & Fine-Tuning Iteration
-- Populate `knowledge/` with concise topic guides and common student
+- Populate `src/mathema/knowledge/` with concise topic guides and common student
   misconceptions; build a simple local retrieval pipeline before considering
   cloud storage (e.g., S3).
 - Format curated `.jsonl` logs into multi-turn training pairs for LoRA/QLoRA
