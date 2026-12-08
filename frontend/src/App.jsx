@@ -174,7 +174,7 @@ export default function App() {
             }`}
           >
             <div>
-              <MathText text={m.content} />
+              <MathText text={m.content.replace(/^\n+/, "")} />
             </div>
 
             {m.role === "assistant" && (
