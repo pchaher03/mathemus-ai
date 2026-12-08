@@ -1,3 +1,4 @@
+import json
 import logging
 import os
 from pathlib import Path
@@ -10,6 +11,7 @@ from pydantic import BaseModel
 import httpx
 
 from math_verifier import equations_equivalent, expressions_equivalent
+from knowledge_retriever import retrieve_relevant_notes
 
 logging.basicConfig(
     level = logging.INFO,
@@ -25,8 +27,8 @@ SOCRATIC_MODEL = os.getenv("SOCRATIC_MODEL", "eurecom-ds/phi-3-mini-4k-socratic:
 PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "socratic_tutor.txt"
 SYSTEM_PROMPT = PROMPT_PATH.read_text(encoding="utf-8").strip()
 
-_EQUATION_RE = re.compile(r"([A-Za-z0-9_().+\-*/^\s]+=[A-Za-z0-9_().+\-*/^\s]+)")
-
+FEEDBACK_PATH = Path(__file__).resolve().parent / "data" / "feedback_signals.jsonl"
+_NON_VARIABLE_LETTERS = {"a", "A", "I"}  # read as English words, not variables
 
 def _ollama_base_url(chat_url: str) -> str:
     if chat_url.endswith("/api/chat"):
@@ -34,8 +36,45 @@ def _ollama_base_url(chat_url: str) -> str:
     return chat_url
 
 
+def _is_math_token(tok: str) -> bool:
+    """True for tokens like 3x, 2.5, +, (x, x/4 -- False for words like 'got' or 'to'."""
+    if not tok or not re.fullmatch(r"[0-9A-Za-z.+\-*/^()]+", tok):
+        return False
+    if re.search(r"[A-Za-z]{2,}", tok):  # multi-letter run => English word
+        return False
+    return tok not in _NON_VARIABLE_LETTERS
+
+
 def _extract_equations(text: str) -> list[str]:
-    return [match.group(1).strip().rstrip(".,;?! ") for match in _EQUATION_RE.finditer(text)]
+    """Find 'lhs = rhs' by walking outward from each '=' while tokens look like math."""
+    normalized = re.sub(r"\s*=\s*", " = ", text.replace("$", " "))
+    tokens = normalized.split()
+    results: list[str] = []
+    for i, tok in enumerate(tokens):
+        if tok != "=":
+            continue
+        left: list[str] = []
+        j = i - 1
+        while j >= 0:
+            t = tokens[j].rstrip(".,;:?!")
+            if not _is_math_token(t):
+                break
+            left.append(t)
+            j -= 1
+        right: list[str] = []
+        k = i + 1
+        while k < len(tokens):
+            raw = tokens[k]
+            t = raw.rstrip(".,;:?!")
+            if not _is_math_token(t):
+                break
+            right.append(t)
+            k += 1
+            if t != raw:  # trailing sentence punctuation ends the equation
+                break
+        if left and right:
+            results.append(f"{' '.join(reversed(left))} = {' '.join(right)}")
+    return results
 
 
 def _build_math_verification_note(req: "ChatRequest") -> str | None:
@@ -62,7 +101,7 @@ def _build_math_verification_note(req: "ChatRequest") -> str | None:
         req.message,
         flags=re.IGNORECASE,
     )
-    if expr_match:
+    if expr_match and "=" not in req.message:
         candidate_expr = expr_match.group(1).strip().rstrip(".?!")
         for item in reversed(req.history):
             for prior_eq in _extract_equations(item.content):
@@ -86,6 +125,27 @@ class Message(BaseModel):
 class ChatRequest(BaseModel):
     message: str
     history: list[Message] = []
+
+
+class FeedbackRequest(BaseModel):
+    message: str
+    reply: str
+    rating: Literal["up", "down"]
+    comment: str | None = None
+
+
+def _build_rag_note(req: ChatRequest) -> str | None:
+    recent_user_msgs = [m.content for m in req.history if m.role == "user"][-1:]
+    combined_query = " ".join(recent_user_msgs + [req.message])
+    snippets = retrieve_relevant_notes(combined_query, max_snippets=2)
+    if not snippets:
+        return None
+    joined = "\n".join(f"- {s}" for s in snippets)
+    return (
+        "Reference context from local knowledge notes (use only if helpful; "
+        "still ask one short Socratic question and never give the final answer):\n"
+        f"{joined}"
+    )
 
 
 @app.get("/health")
@@ -121,6 +181,11 @@ async def chat(req: ChatRequest):
     if verification_note:
         messages.append({"role": "system", "content": verification_note})
         logger.info("math_verifier_flag triggered=not_equivalent")
+
+    rag_note = _build_rag_note(req)
+    if rag_note:
+        messages.append({"role": "system", "content": rag_note})
+        logger.info("rag_context_attached snippets_included=true")
     
     messages.append({"role": "user", "content": req.message})
 
@@ -157,3 +222,21 @@ async def chat(req: ChatRequest):
     )
 
     return {"reply": reply}
+
+
+@app.post("/feedback")
+async def feedback(req: FeedbackRequest):
+    record = {
+        "timestamp": time.time(),
+        "rating": req.rating,
+        "comment": req.comment,
+        "message": req.message,
+        "reply": req.reply,
+        "needs_review": True,
+    }
+    FEEDBACK_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with FEEDBACK_PATH.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+    logger.info("feedback_logged rating=%s needs_review=true", req.rating)
+    return {"status": "recorded", "needs_review": True}
