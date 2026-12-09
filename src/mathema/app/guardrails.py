@@ -22,7 +22,7 @@ _MATH_SIGNAL_RE = re.compile(
 )
 
 IDENTITY_REPLY = (
-    "I'm **Mathema**, a Socratic math tutor. Instead of handing out direct answers "
+    "I'm Mathema, a Socratic math tutor. Instead of handing out direct answers "
     "or full solutions, I help you work through math problems step by step with "
     "guiding questions and hints. Share a math problem or topic you'd like to explore!"
 )
