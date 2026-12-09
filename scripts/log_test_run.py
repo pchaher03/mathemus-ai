@@ -92,13 +92,16 @@ def main() -> None:
         if not saved or reply is None:
             continue
 
+        # The student message that produced `reply`; goes into history next turn.
+        last_prompt = first_prompt
+
         while True:
             cont = input("Continue conversation? [y/N]: ").strip().lower()
             if cont not in ("y", "yes"):
                 print("Starting a new topic.\n")
                 break
 
-            history.append({"role": "user", "content": first_prompt if turn == 1 else next_prompt})
+            history.append({"role": "user", "content": last_prompt})
             history.append({"role": "assistant", "content": reply})
             turn += 1
 
@@ -111,6 +114,8 @@ def main() -> None:
             if not saved or next_reply is None:
                 print("Ending conversation due to skip/error.\n")
                 break
+
+            last_prompt = next_prompt
             reply = next_reply
 
 
