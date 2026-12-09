@@ -44,6 +44,22 @@ SYSTEM_PROMPT = PROMPT_PATH.read_text(encoding="utf-8").strip()
 FEEDBACK_PATH = Path(__file__).resolve().parents[3] / "data" / "feedback_signals.jsonl"
 _NON_VARIABLE_LETTERS = {"a", "A", "I"}  # read as English words, not variables
 
+_IDENTITY_RE = re.compile(
+    r"\b(who|what)\s+(are\s+you|is\s+mathema)\b"
+    r"|\bwhat\s+(can|do)\s+you\s+(do|offer|help\s+with)\b"
+    r"|\bhow\s+do\s+you\s+work\b"
+    r"|\byour\s+purpose\b",
+    flags=re.IGNORECASE,
+)
+
+_MATH_SIGNAL_RE = re.compile(
+    r"[0-9=+\-*/^()]|\b(solve|equation|variable|expression|factor|simplify|derivative|integral|"
+    r"limit|function|graph|fraction|percent|discount|ratio|algebra|geometry|trig|trigonometry|"
+    r"calculus|probability|statistics|number|angle|triangle|circle|slope|linear|quadratic)\b",
+    flags=re.IGNORECASE,
+)
+
+
 def _ollama_base_url(chat_url: str) -> str:
     if chat_url.endswith("/api/chat"):
         return chat_url[: -len("/api/chat")]
@@ -148,6 +164,26 @@ class FeedbackRequest(BaseModel):
     comment: str | None = None
 
 
+def _check_scope_or_identity(req: ChatRequest) -> str | None:
+    msg = req.message.strip()
+
+    if _IDENTITY_RE.search(msg):
+        return (
+            "I'm **Mathema**, a Socratic math tutor. Instead of handing out direct answers "
+            "or full solutions, I help you work through math problems step by step with "
+            "guiding questions and hints. Share a math problem or topic you'd like to explore!"
+        )
+
+    # Only redirect off-topic prompts when starting a fresh turn with no math signals
+    if not req.history and not _MATH_SIGNAL_RE.search(msg):
+        return (
+            "I'm focused on mathematics—please keep things math-related! "
+            "Ask a math question or share a problem you're working on and we can tackle it together."
+        )
+
+    return None
+
+
 def _build_rag_note(req: ChatRequest) -> str | None:
     recent_user_msgs = [m.content for m in req.history if m.role == "user"][-1:]
     combined_query = " ".join(recent_user_msgs + [req.message])
@@ -184,6 +220,11 @@ async def health():
 
 @app.post('/chat')
 async def chat(req: ChatRequest):
+    canned_reply = _check_scope_or_identity(req)
+    if canned_reply:
+        logger.info("scope_or_identity_handled history_turns=%d", len(req.history))
+        return {"reply": canned_reply}
+    
     start_time = time.perf_counter()
     messages: list[dict[str, str]] = [
         {"role": "system", "content": SYSTEM_PROMPT},
