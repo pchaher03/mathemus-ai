@@ -26,7 +26,7 @@ function parseToken(part) {
 
 export default function MathText({ text }) {
   const cleanedText = (text ?? "").replace(/^\n+/, "");
-  const parts = text.split(MATH_TOKEN_RE);
+  const parts = cleanedText.split(MATH_TOKEN_RE);
 
   return (
     <>
