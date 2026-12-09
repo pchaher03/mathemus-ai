@@ -1,0 +1,30 @@
+"""Central configuration: environment variables, file paths, and constants."""
+
+import os
+from pathlib import Path
+
+# --- Paths -----------------------------------------------------------------
+APP_DIR = Path(__file__).resolve().parent
+MATHEMA_DIR = APP_DIR.parent
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+
+PROMPT_PATH = MATHEMA_DIR / "prompts" / "socratic_tutor.txt"
+FEEDBACK_PATH = PROJECT_ROOT / "data" / "feedback_signals.jsonl"
+
+# --- Ollama / model --------------------------------------------------------
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434/api/chat").rstrip("/")
+# MATH_MODEL = "mightykatun/qwen2.5-math:1.5b"
+SOCRATIC_MODEL = os.getenv("SOCRATIC_MODEL", "eurecom-ds/phi-3-mini-4k-socratic:latest")
+
+OLLAMA_CHAT_TIMEOUT_S = 120
+OLLAMA_HEALTH_TIMEOUT_S = 3.0
+
+# --- Prompting -------------------------------------------------------------
+SYSTEM_PROMPT = PROMPT_PATH.read_text(encoding="utf-8").strip()
+RAG_MAX_SNIPPETS = 2
+
+# --- Web -------------------------------------------------------------------
+CORS_ORIGINS = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
