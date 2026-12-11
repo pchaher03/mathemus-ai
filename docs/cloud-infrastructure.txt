@@ -1,0 +1,56 @@
+MATHEMA: CLOUD INFRASTRUCTURE AND DEPLOYMENT DECISIONS
+
+1. CONTEXT
+Mathema is a research prototype: a math tutoring chatbot used to
+collect feedback on AI-assisted learning. Goals: low cost, low
+maintenance, easy to tear down, and a public URL that stays online.
+
+2. ARCHITECTURE
+User -> CloudFront (HTTPS, CDN) -> S3 (React/Vite static build)
+     -> App Runner (FastAPI API) -> Amazon Bedrock (LLM)
+
+3. DECISIONS
+
+FRONTEND: S3 + CloudFront
+- Why: the frontend is a static Vite build. S3 hosts it for cents a
+  month, and CloudFront adds HTTPS, caching and a custom domain.
+- Alternatives: Amplify (simpler, less control); EC2/Nginx (needs
+  server maintenance).
+- Notes: private bucket with Origin Access Control; SPA fallback to
+  index.html.
+
+BACKEND: AWS App Runner
+- Why: runs the FastAPI container with no servers, load balancer or
+  cluster to manage. Has built-in HTTPS, autoscaling and deploys
+  from ECR or GitHub. Can be paused when not needed.
+- Alternatives: ECS Fargate + ALB (more control, higher base cost);
+  Lambda (cold starts, awkward for long LLM calls); EC2 (manual ops).
+- Notes: CORS restricted to the CloudFront domain; secrets in
+  environment variables or Secrets Manager.
+
+LLM: Amazon Bedrock
+- Why: pay per token with no GPU to run, so idle cost is $0. Replaces
+  local Ollama. Access via IAM role, with no API keys in code.
+- Alternatives: Ollama on a GPU EC2 (~$400+/month); external APIs
+  (outside AWS, separate billing).
+- Notes: requires a backend code change from the Ollama client to the
+  Bedrock Runtime API.
+
+4. SECURITY AND COST CONTROLS
+- AWS Budgets alert at $20/month.
+- Rate limiting and max message length on the API to prevent abuse.
+- Least-privilege IAM role: App Runner may only invoke Bedrock.
+- Access logs reviewed against the privacy notice (IP addresses).
+
+5. ESTIMATED COST
+S3 + CloudFront: ~$1 | App Runner: ~$5-25 | Bedrock: usage-based
+Total: ~$10-40/month at prototype traffic.
+
+6. TEARDOWN
+Delete the CloudFront distribution and S3 bucket, then pause or
+delete App Runner. Bedrock has no standing cost.
+
+7. FUTURE WORK
+- Store feedback in DynamoDB.
+- Infrastructure as code with Terraform.
+- CI/CD with GitHub Actions.
