@@ -1,14 +1,11 @@
-import { useEffect, useRef } from "react";
+import { useStickToBottom } from "../hooks/useStickToBottom";
 import Message from "./Message";
 import ThinkingIndicator from "./ThinkingIndicator";
 
 export default function MessageList({ messages, isWaiting, error, onRate }) {
-  const endRef = useRef(null);
-
-  // Keep the newest message in view.
-  useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [messages.length, isWaiting, error]);
+  // Follow new messages while the user is at the bottom (see the hook for details).
+  const sentCount = messages.filter((message) => message.role === "user").length;
+  useStickToBottom(sentCount);
 
   return (
     <div className="space-y-8 py-8">
@@ -23,8 +20,6 @@ export default function MessageList({ messages, isWaiting, error, onRate }) {
           {error}
         </p>
       )}
-
-      <div ref={endRef} />
     </div>
   );
 }

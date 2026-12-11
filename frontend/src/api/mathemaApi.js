@@ -26,11 +26,13 @@ export function fetchHealth() {
  * POST /chat → { reply: string }
  * @param {string} message  The student's new message.
  * @param {{role: "user" | "assistant", content: string}[]} history  Earlier turns.
+ * @param {AbortSignal} [signal]  Lets the caller cancel the request (e.g. on "New session").
  */
-export function sendChatMessage(message, history) {
+export function sendChatMessage(message, history, signal) {
   return request("/chat", {
     method: "POST",
     body: JSON.stringify({ message, history }),
+    signal,
   });
 }
 

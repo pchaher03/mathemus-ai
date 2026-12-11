@@ -16,7 +16,7 @@ export default function Message({ message, onRate }) {
   return (
     <div className="max-w-[90%]">
       <p className="mb-1.5 text-xs font-medium tracking-wider text-accent uppercase">Tutor</p>
-      <div className="font-serif text-[17px] leading-relaxed whitespace-pre-wrap text-ink">
+      <div className="text-[16.5px] leading-relaxed whitespace-pre-wrap text-ink">
         <MathText text={message.content} />
       </div>
       <FeedbackControls message={message} onRate={onRate} />

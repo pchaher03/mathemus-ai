@@ -1,6 +1,9 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
+import "@fontsource-variable/atkinson-hyperlegible-next"
+import "@fontsource-variable/caveat"
+
 import "katex/dist/katex.min.css"
 import './styles/index.css'
 

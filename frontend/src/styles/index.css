@@ -5,11 +5,14 @@
  * Tailwind turns each --color-* / --font-* below into utilities,
  * e.g. --color-ink becomes `text-ink`, `bg-ink`, `border-ink`.
  * Change the palette here and the whole app follows.
+ *
+ * Fonts are self-hosted from npm (@fontsource-variable/*), imported in main.jsx.
  */
 @theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-sans: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Caveat Variable", "Segoe Print", cursive; /* chalk-style, headings only */
 
+  /* Light theme ("paper") */
   --color-paper: #f7f5f0;      /* page background */
   --color-surface: #ffffff;    /* cards, composer */
   --color-line: #e4e0d6;       /* borders and dividers */
@@ -26,12 +29,47 @@
   --color-danger-soft: #f6e7e3;
 }
 
+/*
+ * Dark theme ("chalkboard").
+ * Turned on by data-theme="dark" on <html> (see hooks/useTheme.js).
+ * Same token names, so components need no dark-specific classes.
+ */
+[data-theme="dark"] {
+  --color-paper: #1d2321;      /* slate chalkboard */
+  --color-surface: #252c29;
+  --color-line: #38423e;
+  --color-ink: #f1efe7;        /* chalk white */
+  --color-ink-muted: #b4b8af;
+  --color-ink-faint: #848a83;
+
+  --color-accent: #a9d1bd;     /* pale green chalk */
+  --color-accent-soft: #2f3d38;
+
+  --color-ok: #8fc79a;
+  --color-warn: #e3c178;
+  --color-danger: #ee9a88;
+  --color-danger-soft: #3a2a27;
+
+  color-scheme: dark;
+}
+
+/* Lets you write `dark:something` in a component if a token is not enough. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @layer base {
   html {
     background: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+  }
+
+  /* Faint smudges so the dark background reads as a board, not a flat fill. */
+  html[data-theme="dark"] {
+    background-image:
+      radial-gradient(ellipse at 20% 10%, rgb(255 255 255 / 0.035), transparent 50%),
+      radial-gradient(ellipse at 80% 70%, rgb(255 255 255 / 0.025), transparent 55%);
+    background-attachment: fixed;
   }
 
   ::selection {
