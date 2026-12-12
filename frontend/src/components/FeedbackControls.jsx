@@ -61,6 +61,7 @@ export default function FeedbackControls({ message, onRate }) {
             type="text"
             autoFocus
             value={note}
+            maxLength={1000}
             onChange={(event) => setNote(event.target.value)}
             onKeyDown={(event) => event.key === "Escape" && setIsWritingNote(false)}
             placeholder="What went wrong? (optional)"

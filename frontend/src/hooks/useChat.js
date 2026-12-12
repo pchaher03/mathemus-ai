@@ -1,6 +1,9 @@
 import { useCallback, useRef, useState } from "react";
 import { sendChatMessage, sendFeedback } from "../api/mathemaApi";
 
+// Keep in sync with MAX_HISTORY_TURNS in src/mathema/app/schemas.py.
+const MAX_HISTORY_TURNS = 20;
+
 /**
  * Owns the conversation: the list of messages, sending new ones,
  * and recording feedback on tutor replies.
@@ -31,7 +34,8 @@ export function useChat() {
       if (!question || isWaiting) return;
 
       // The backend expects only role + content for earlier turns.
-      const history = messages.map(({ role, content }) => ({ role, content }));
+      // Only the most recent turns: the backend refuses longer histories (they cost more on Bedrock).
+      const history = messages.slice(-MAX_HISTORY_TURNS).map(({ role, content }) => ({ role, content }));
 
       const session = sessionId.current;
       const controller = new AbortController();

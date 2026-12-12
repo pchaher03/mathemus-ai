@@ -10,6 +10,7 @@ Business logic lives in sibling modules:
   disdconnetc_guard.py   cancels the LLM call when the broser disconnects
 """
 
+import asyncio
 import logging
 import time
 
@@ -37,8 +38,8 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=CORS_ORIGINS,
     allow_credentials=False,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
 )
 
 
@@ -60,7 +61,8 @@ async def chat(req: ChatRequest, request: Request):
         return {"reply": canned_reply}
 
     start_time = time.perf_counter()
-    messages = build_ollama_messages(req)
+    # The math check is blocking SymPy work; a thread keeps the server answering other students.
+    messages = await asyncio.to_thread(build_ollama_messages, req)
 
     logger.info(
         "chat_request model=%s history_turns=%d message_chars=%d",
@@ -90,7 +92,11 @@ async def chat(req: ChatRequest, request: Request):
         logger.exception(
             "ollama_request_failed model=%s duration_ms=%.1f", MODEL, elapsed_ms
         )
-        raise HTTPException(status_code=502, detail=f"Ollama error: {e}")
+        # Full error is in the log above; the browser only gets a generic message.
+        raise HTTPException(
+            status_code=502, 
+            detail="The tutor is unavailable right now. Please try again."
+        )
 
     elapsed_ms = (time.perf_counter() - start_time) * 1000
     logger.info(

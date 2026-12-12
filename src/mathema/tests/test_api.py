@@ -266,3 +266,22 @@ def test_chat_does_not_inject_verification_note_for_valid_step(
         m["role"] == "system" and "NOT equivalent" in m["content"]
         for m in sent_messages
     )
+
+
+def test_chat_rejects_oversized_message() -> None:
+    res = client.post("/chat", json={"message": "x" * 2001})
+    assert res.status_code == 422
+
+
+def test_chat_rejects_too_long_history() -> None:
+    history = [{"role": "user", "content": "hi"}] * 21
+    res = client.post("/chat", json={"message": "Solve 2x = 6", "history": history})
+    assert res.status_code == 422
+
+
+def test_feedback_rejects_oversized_comment() -> None:
+    res = client.post(
+        "/feedback",
+        json={"message": "m", "reply": "r", "rating": "down", "comment": "x" * 1001},
+    )
+    assert res.status_code == 422

@@ -76,6 +76,7 @@ export default function Composer({ value, onChange, onSubmit, disabled, textarea
           ref={textareaRef}
           rows={1}
           value={value}
+          maxLength={2000}
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Describe the problem or your next step…"

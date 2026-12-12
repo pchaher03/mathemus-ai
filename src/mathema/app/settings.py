@@ -25,7 +25,13 @@ SYSTEM_PROMPT = PROMPT_PATH.read_text(encoding="utf-8").strip()
 RAG_MAX_SNIPPETS = 2
 
 # --- Web -------------------------------------------------------------------
+# Comma-separated, exact origins (scheme + host, no trailing slash), e.g.
+#   CORS_ORIGINS=https://d1234abcd.cloudfront.net
+# Defaults to the Vite dev server so local development works without setting anything.
 CORS_ORIGINS = [
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
+    origin.strip().rstrip("/")
+    for origin in os.getenv(
+        "CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
+    ).split(",")
+    if origin.strip()
 ]

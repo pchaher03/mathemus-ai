@@ -13,6 +13,9 @@ from settings import RAG_MAX_SNIPPETS, SYSTEM_PROMPT
 
 logger = logging.getLogger("mathema.tutor")
 
+# Each check costs SymPy time, so only a few equations are checked per request.
+_MAX_EQUATIONS_CHECKED = 3
+
 # e.g. "I got 3x + 2", "it becomes x - 4", "simplified to 6x - 2"
 _SIMPLIFICATION_RE = re.compile(
     r"(?:got|becomes?|simplif(?:y|ied)\s+to)\s+([A-Za-z0-9_().+\-*/^\s]+)",
@@ -24,7 +27,7 @@ _SIMPLIFICATION_RE = re.compile(
 
 def _check_equation_step(req: ChatRequest) -> str | None:
     """Flag a new equation that isn't equivalent to the first equation in the history."""
-    current_eqs = extract_equations(req.message)
+    current_eqs = extract_equations(req.message)[:_MAX_EQUATIONS_CHECKED]
     prior_eqs = [eq for item in req.history for eq in extract_equations(item.content)]
     if not current_eqs or not prior_eqs:
         return None
@@ -49,8 +52,12 @@ def _check_expression_step(req: ChatRequest) -> str | None:
         return None
 
     candidate_expr = match.group(1).strip().rstrip(".?!")
+    checked = 0
     for item in reversed(req.history):
         for prior_eq in extract_equations(item.content):
+            checked += 1
+            if checked > _MAX_EQUATIONS_CHECKED:
+                return None
             lhs = prior_eq.split("=", 1)[0].strip()
             if expressions_equivalent(lhs, candidate_expr) is False:
                 return (
