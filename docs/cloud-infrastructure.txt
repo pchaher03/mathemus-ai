@@ -6,8 +6,11 @@ collect feedback on AI-assisted learning. Goals: low cost, low
 maintenance, easy to tear down, and a public URL that stays online.
 
 2. ARCHITECTURE
-User -> CloudFront (HTTPS, CDN) -> S3 (React/Vite static build)
-     -> App Runner (FastAPI API) -> Amazon Bedrock (LLM)
+User -> CloudFront (HTTPS, CDN, WAF)
+          |-> S3 (React/Vite static build)
+          |-> Lambda (FastAPI container) -> Amazon Bedrock (LLM)
+                                         -> DynamoDB (feedback)
+All infrastructure is defined in Terraform (infra/ folder).
 
 3. DECISIONS
 
@@ -19,38 +22,56 @@ FRONTEND: S3 + CloudFront
 - Notes: private bucket with Origin Access Control; SPA fallback to
   index.html.
 
-BACKEND: AWS App Runner
-- Why: runs the FastAPI container with no servers, load balancer or
-  cluster to manage. Has built-in HTTPS, autoscaling and deploys
-  from ECR or GitHub. Can be paused when not needed.
-- Alternatives: ECS Fargate + ALB (more control, higher base cost);
-  Lambda (cold starts, awkward for long LLM calls); EC2 (manual ops).
-- Notes: CORS restricted to the CloudFront domain; secrets in
-  environment variables or Secrets Manager.
+BACKEND: AWS Lambda (container image) behind CloudFront
+- Why: runs the FastAPI Docker image from ECR with no servers to
+  manage, scales to zero and costs $0 when idle. CloudFront serves
+  the API under the same domain as the frontend.
+- Alternatives: App Runner (closed to new customers since April
+  2026); ECS Fargate + ALB (always-on cost, more setup); EC2
+  (manual ops).
+- Trade-offs: cold starts of a few seconds after idle periods;
+  15-minute max request time, well above an LLM reply.
+- Notes: the backend rejects requests that skip CloudFront; CORS
+  restricted to the CloudFront domain; max 5 concurrent instances.
 
-LLM: Amazon Bedrock
+LLM: Amazon Bedrock (Qwen3 32B, us-east-1)
 - Why: pay per token with no GPU to run, so idle cost is $0. Replaces
   local Ollama. Access via IAM role, with no API keys in code.
 - Alternatives: Ollama on a GPU EC2 (~$400+/month); external APIs
   (outside AWS, separate billing).
-- Notes: requires a backend code change from the Ollama client to the
-  Bedrock Runtime API.
+- Notes: local development still uses Ollama; replies capped at 400
+  output tokens.
+
+FEEDBACK STORAGE: DynamoDB (on-demand)
+- Why: one row per rating, written in a single call, safe when users
+  rate at the same time. Effectively free at prototype traffic.
+- Alternatives: one S3 file rewritten per rating (risk of lost
+  writes under concurrency).
+- Notes: can be exported to S3 and queried with Athena later.
+
+INFRASTRUCTURE AS CODE: Terraform
+- Why: the whole stack is reproducible, reviewable in git, and torn
+  down with one command.
 
 4. SECURITY AND COST CONTROLS
 - AWS Budgets alert at $20/month.
-- Rate limiting and max message length on the API to prevent abuse.
-- Least-privilege IAM role: App Runner may only invoke Bedrock.
+- WAF on CloudFront: 60 /chat requests per IP every 5 minutes.
+- Size limits on messages, history (20 turns) and feedback.
+- Math input validated before SymPy parsing (no code execution).
+- Generic error messages; no internal details returned.
+- Least-privilege IAM role: invoke one Bedrock model and write to
+  one DynamoDB table only.
 - Access logs reviewed against the privacy notice (IP addresses).
 
 5. ESTIMATED COST
-S3 + CloudFront: ~$1 | App Runner: ~$5-25 | Bedrock: usage-based
-Total: ~$10-40/month at prototype traffic.
+Idle: ~$7-10/month (mostly WAF). Lambda, DynamoDB, S3 and
+CloudFront are near $0 at prototype traffic; Bedrock is usage-based.
+Total: ~$10-25/month at prototype traffic.
 
 6. TEARDOWN
-Delete the CloudFront distribution and S3 bucket, then pause or
-delete App Runner. Bedrock has no standing cost.
+Run `terraform destroy` in infra/. Bedrock has no standing cost.
 
 7. FUTURE WORK
-- Store feedback in DynamoDB.
-- Infrastructure as code with Terraform.
 - CI/CD with GitHub Actions.
+- Stop Bedrock generation when the client disconnects (streaming).
+- Feedback analytics with S3 export and Athena.
