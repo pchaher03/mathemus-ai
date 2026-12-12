@@ -14,7 +14,8 @@ FEEDBACK_PATH = PROJECT_ROOT / "data" / "feedback_signals.jsonl"
 # --- Ollama / model --------------------------------------------------------
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434/api/chat").rstrip("/")
 # MATH_MODEL = "mightykatun/qwen2.5-math:1.5b"
-SOCRATIC_MODEL = os.getenv("SOCRATIC_MODEL", "eurecom-ds/phi-3-mini-4k-socratic:latest")
+# SOCRATIC_MODEL = os.getenv("SOCRATIC_MODEL", "eurecom-ds/phi-3-mini-4k-socratic:latest")
+MODEL = os.getenv("MODEL", "qwen2.5:7b")
 
 OLLAMA_CHAT_TIMEOUT_S = 120
 OLLAMA_HEALTH_TIMEOUT_S = 3.0

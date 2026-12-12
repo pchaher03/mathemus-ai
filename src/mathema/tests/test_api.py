@@ -51,7 +51,7 @@ def test_health_ollama_up(monkeypatch: pytest.MonkeyPatch) -> None:
     body = res.json()
     assert body["status"] == "ok"
     assert body["ollama"] == "up"
-    assert body["model"] == main.SOCRATIC_MODEL
+    assert body["model"] == main.MODEL
     assert captured["url"].endswith("/api/tags")
 
 

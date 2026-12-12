@@ -7,20 +7,22 @@ Business logic lives in sibling modules:
   tutor_context.py       builds the message list (history, math check, RAG)
   ollama_client.py       talks to Ollama
   feedback_store.py      writes feedback JSONL
+  disdconnetc_guard.py   cancels the LLM call when the broser disconnects
 """
 
 import logging
 import time
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 import httpx
 
 import ollama_client
+from disconnect_guard import ClientDisconnected, run_until_disconnect
 from feedback_store import append_feedback
 from guardrails import get_canned_reply
 from schemas import ChatRequest, FeedbackRequest
-from settings import CORS_ORIGINS, FEEDBACK_PATH, SOCRATIC_MODEL
+from settings import CORS_ORIGINS, FEEDBACK_PATH, MODEL
 from tutor_context import build_ollama_messages
 
 logging.basicConfig(
@@ -45,13 +47,13 @@ async def health():
     ollama_status = "up" if await ollama_client.is_up() else "unreachable"
     return {
         "status": "ok",
-        "model": SOCRATIC_MODEL,
+        "model": MODEL,
         "ollama": ollama_status,
     }
 
 
 @app.post("/chat")
-async def chat(req: ChatRequest):
+async def chat(req: ChatRequest, request: Request):
     canned_reply = get_canned_reply(req)
     if canned_reply:
         logger.info("scope_or_identity_handled history_turns=%d", len(req.history))
@@ -62,24 +64,38 @@ async def chat(req: ChatRequest):
 
     logger.info(
         "chat_request model=%s history_turns=%d message_chars=%d",
-        SOCRATIC_MODEL,
+        MODEL,
         len(req.history),
         len(req.message),
     )
 
     try:
-        reply = await ollama_client.chat_completion(messages)
+        reply = await run_until_disconnect(
+            request,
+            ollama_client.chat_completion(messages)
+        )
+    except ClientDisconnected:
+        elapsed_ms = (time.perf_counter() - start_time) * 1000
+        logger.info(
+            "chat_cancelled_by_client model=%s history_turns=%d duration_ms=%.1f",
+            MODEL,
+            len(req.history),
+            elapsed_ms,
+        )
+        # Nobody is listening any more. 499 is the usual "client closed request"
+        # code; the browser never sees it. The partial reply is dropped, never stored.
+        return Response(status_code=499)
     except httpx.HTTPError as e:
         elapsed_ms = (time.perf_counter() - start_time) * 1000
         logger.exception(
-            "ollama_request_failed model=%s duration_ms=%.1f", SOCRATIC_MODEL, elapsed_ms
+            "ollama_request_failed model=%s duration_ms=%.1f", MODEL, elapsed_ms
         )
         raise HTTPException(status_code=502, detail=f"Ollama error: {e}")
 
     elapsed_ms = (time.perf_counter() - start_time) * 1000
     logger.info(
         "chat_response model=%s history_turns=%d reply_chars=%d duration_ms=%.1f",
-        SOCRATIC_MODEL,
+        MODEL,
         len(req.history),
         len(reply),
         elapsed_ms,

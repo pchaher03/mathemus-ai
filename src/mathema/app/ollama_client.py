@@ -8,7 +8,7 @@ from settings import (
     OLLAMA_CHAT_TIMEOUT_S,
     OLLAMA_HEALTH_TIMEOUT_S,
     OLLAMA_URL,
-    SOCRATIC_MODEL,
+    MODEL,
 )
 
 logger = logging.getLogger("mathema.ollama")
@@ -41,7 +41,7 @@ async def chat_completion(messages: list[dict[str, str]]) -> str:
     Raises httpx.HTTPError on connection/HTTP failures; callers decide how to surface it.
     """
     payload = {
-        "model": SOCRATIC_MODEL,
+        "model": MODEL,
         "messages": messages,
         "stream": False,
     }
