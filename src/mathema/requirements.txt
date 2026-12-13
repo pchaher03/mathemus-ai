@@ -1,0 +1,7 @@
+# What the server needs to run (the Docker image installs only this).
+# requirements-dev.txt is for your laptop (adds pytest).
+fastapi
+uvicorn[standard]
+httpx
+sympy
+boto3

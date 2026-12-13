@@ -3,6 +3,7 @@ __pycache__/
 venv/
 .pytest_cache/
 .DS_Store
+frontend/node_modules
 
 .context/
 .contextignore

@@ -5,26 +5,45 @@ Business logic lives in sibling modules:
   schemas.py             request models
   guardrails.py          identity / off-topic canned replies
   tutor_context.py       builds the message list (history, math check, RAG)
-  ollama_client.py       talks to Ollama
-  feedback_store.py      writes feedback JSONL
-  disdconnetc_guard.py   cancels the LLM call when the broser disconnects
+  ollama_client.py       talks to Ollama (local development)
+  bedrock_client.py      talks to Amazon Bedrock (on AWS)
+  feedback_store.py      writes feedback (JSONL file locally, DynamoDB on AWS)
+  disconnect_guard.py    cancels the LLM call when the browser disconnects
 """
 
 import asyncio
+import hmac
 import logging
 import time
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 import httpx
 
-import ollama_client
 from disconnect_guard import ClientDisconnected, run_until_disconnect
-from feedback_store import append_feedback
+from feedback_store import append_feedback, put_feedback
 from guardrails import get_canned_reply
 from schemas import ChatRequest, FeedbackRequest
-from settings import CORS_ORIGINS, FEEDBACK_PATH, MODEL
+from settings import (
+    CORS_ORIGINS,
+    FEEDBACK_PATH,
+    FEEDBACK_TABLE,
+    LLM_PROVIDER,
+    ORIGIN_SECRET,
+    MODEL,
+)
 from tutor_context import build_ollama_messages
+
+# Ollama locally, Bedrock on AWS. Both modules have is_up() and chat_completion().
+if LLM_PROVIDER == "bedrock":
+    import bedrock_client as llm
+
+    LLM_ERRORS: tuple[type[Exception], ...] = (llm.BedrockError,)
+else:
+    import ollama_client as llm
+
+    LLM_ERRORS = (httpx.HTTPError,)
 
 logging.basicConfig(
     level=logging.INFO,
@@ -43,9 +62,19 @@ app.add_middleware(
 )
 
 
+@app.middleware("http")
+async def require_cloudfront(request: Request, call_next):
+    """On AWS, only accept requests that came through CloudFront (and so through the WAF)."""
+    if ORIGIN_SECRET and request.url.path != "/health":
+        sent = request.headers.get("x-origin-verify", "")
+        if not hmac.compare_digest(sent, ORIGIN_SECRET):
+            return JSONResponse({"detail": "Forbidden"}, status_code=403)
+    return await call_next(request)
+
+
 @app.get("/health")
 async def health():
-    ollama_status = "up" if await ollama_client.is_up() else "unreachable"
+    ollama_status = "up" if await llm.is_up() else "unreachable"
     return {
         "status": "ok",
         "model": MODEL,
@@ -74,7 +103,7 @@ async def chat(req: ChatRequest, request: Request):
     try:
         reply = await run_until_disconnect(
             request,
-            ollama_client.chat_completion(messages)
+            llm.chat_completion(messages)
         )
     except ClientDisconnected:
         elapsed_ms = (time.perf_counter() - start_time) * 1000
@@ -87,14 +116,17 @@ async def chat(req: ChatRequest, request: Request):
         # Nobody is listening any more. 499 is the usual "client closed request"
         # code; the browser never sees it. The partial reply is dropped, never stored.
         return Response(status_code=499)
-    except httpx.HTTPError as e:
+    except LLM_ERRORS:
         elapsed_ms = (time.perf_counter() - start_time) * 1000
         logger.exception(
-            "ollama_request_failed model=%s duration_ms=%.1f", MODEL, elapsed_ms
+            "llm_request_failed provider=%s model=%s duration_ms=%.1f",
+            LLM_PROVIDER,
+            MODEL,
+            elapsed_ms,
         )
         # Full error is in the log above; the browser only gets a generic message.
         raise HTTPException(
-            status_code=502, 
+            status_code=502,
             detail="The tutor is unavailable right now. Please try again."
         )
 
@@ -113,6 +145,17 @@ async def chat(req: ChatRequest, request: Request):
 async def feedback(req: FeedbackRequest):
     # FEEDBACK_PATH is looked up here (not inside feedback_store) so tests can
     # monkeypatch main.FEEDBACK_PATH.
-    append_feedback(FEEDBACK_PATH, req)
+    if FEEDBACK_TABLE:
+        # On AWS: DynamoDB. boto3 is blocking, so it runs in a thread.
+        try:
+            await asyncio.to_thread(put_feedback, FEEDBACK_TABLE, req)
+        except Exception:
+            logger.exception("feedback_save_failed table=%s", FEEDBACK_TABLE)
+            raise HTTPException(
+                status_code=502,
+                detail="Could not save feedback right now. Please try again.",
+            )
+    else:
+        append_feedback(FEEDBACK_PATH, req)
     logger.info("feedback_logged rating=%s needs_review=true", req.rating)
     return {"status": "recorded", "needs_review": True}
