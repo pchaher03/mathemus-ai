@@ -1,0 +1,13 @@
+# Keep the image small and free of local stuff.
+.git
+**/__pycache__
+**/.pytest_cache
+venv
+.venv
+frontend
+infra
+data
+docs
+scripts
+src/mathema/tests
+.context
