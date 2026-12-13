@@ -5,10 +5,10 @@ from pathlib import Path
 
 # --- Paths -----------------------------------------------------------------
 APP_DIR = Path(__file__).resolve().parent
-MATHEMA_DIR = APP_DIR.parent
+PACKAGE_DIR = APP_DIR.parent
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
-PROMPT_PATH = MATHEMA_DIR / "prompts" / "socratic_tutor.txt"
+PROMPT_PATH = PACKAGE_DIR / "prompts" / "socratic_tutor.txt"
 FEEDBACK_PATH = PROJECT_ROOT / "data" / "feedback_signals.jsonl"
 
 # --- Ollama / model --------------------------------------------------------

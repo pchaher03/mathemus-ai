@@ -1,7 +1,7 @@
 import { ThumbDownIcon, ThumbUpIcon } from "../components/Icons";
 
 /**
- * About page, opened by clicking "Mathema" in the header (#/about).
+ * About page, opened by clicking "Mathemus AI" in the header (#/about).
  * All the copy lives in this file; edit the text freely.
  */
 export default function AboutPage() {
@@ -12,14 +12,14 @@ export default function AboutPage() {
         Learning math by thinking it through
       </h1>
       <p className="mt-5 text-lg leading-relaxed text-ink-muted">
-        Mathema is a tool for powering human learning in mathematics. It does not solve problems for you. It asks the
+        Mathemus AI is a tool for powering human learning in mathematics. It does not solve problems for you. It asks the
         kind of questions a good teacher would, so you do the reasoning and keep the understanding.
       </p>
 
       <Section title="Why it asks instead of answers">
         <p>
           Reading a finished solution feels like learning, but most of it is forgotten by the next day. Finding the
-          next step yourself is what sticks. Mathema follows the Socratic method: it figures out where you are stuck,
+          next step yourself is what sticks. Mathemus AI follows the Socratic method: it figures out where you are stuck,
           gives a small nudge or a question, and lets you take the step.
         </p>
       </Section>
@@ -43,7 +43,7 @@ export default function AboutPage() {
 
       <Section title="This version is an experiment">
         <p>
-          Mathema is a research project. This version exists to learn which kinds of hints actually help people learn,
+          Mathemus AI is a research project. This version exists to learn which kinds of hints actually help people learn,
           and that takes real data from real sessions.
         </p>
         <div className="mt-5 rounded-xl border border-line bg-surface p-5">

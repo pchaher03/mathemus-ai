@@ -49,7 +49,7 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
 )
-logger = logging.getLogger("mathema.api")
+logger = logging.getLogger("mathemus.api")
 
 app = FastAPI()
 

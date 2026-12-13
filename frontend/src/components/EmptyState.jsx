@@ -11,7 +11,7 @@ export default function EmptyState({ onPick }) {
     <div className="mx-auto max-w-xl pt-16 pb-8 sm:pt-24">
       <h1 className="font-display text-5xl leading-tight font-semibold text-ink sm:text-6xl">What are you working on?</h1>
       <p className="mt-3 text-base leading-relaxed text-ink-muted">
-        Share a problem or the step you are stuck on. Mathema will not hand you the answer. It asks questions that
+        Share a problem or the step you are stuck on. Mathemus AI will not hand you the answer. It asks questions that
         help you find it yourself.
       </p>
 

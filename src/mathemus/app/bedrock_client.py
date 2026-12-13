@@ -15,7 +15,7 @@ from botocore.exceptions import BotoCoreError, ClientError
 
 from settings import BEDROCK_MAX_TOKENS, MODEL
 
-logger = logging.getLogger("mathema.bedrock")
+logger = logging.getLogger("mathemus.bedrock")
 
 # Timeouts well under CloudFront's 60 s limit: 2 attempts x 25 s read + connect.
 _client = boto3.client(

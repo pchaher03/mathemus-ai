@@ -1,5 +1,5 @@
 /**
- * Thin wrappers around the Mathema backend (FastAPI, see src/mathema/app/main.py).
+ * Thin wrappers around the Mathemus AI backend (FastAPI, see src/mathemus/app/main.py).
  * Every function throws an Error with a readable message when the request fails.
  */
 

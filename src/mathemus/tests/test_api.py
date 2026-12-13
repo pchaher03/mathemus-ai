@@ -5,7 +5,7 @@ import httpx
 from fastapi.testclient import TestClient
 import pytest
 
-import src.mathema.app.main as main
+import src.mathemus.app.main as main
 
 client = TestClient(main.app)
 

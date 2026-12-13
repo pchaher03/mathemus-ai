@@ -9,11 +9,11 @@ export default function Header({ route, health, theme, onToggleTheme, onNewSessi
           {/* The title opens the About page. */}
           <a
             href="#/about"
-            title="About Mathema"
+            title="About Mathemus AI"
             aria-current={route === "about" ? "page" : undefined}
             className="rounded-sm font-display text-3xl leading-none font-semibold text-ink transition-colors hover:text-accent"
           >
-            Mathema
+            Mathemus AI
           </a>
           {route === "about" ? (
             <a href="#/" className="hidden text-sm whitespace-nowrap text-ink-muted transition-colors hover:text-ink sm:inline">

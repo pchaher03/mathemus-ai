@@ -1,6 +1,6 @@
-# Mathema frontend
+# Mathemus AI frontend
 
-The web interface for Mathema, the Socratic math tutor. A single chat page built with
+The web interface for Mathemus AI, the Socratic math tutor. A single chat page built with
 React 19, Vite and Tailwind CSS 4. Math in messages is rendered with KaTeX.
 
 ## Running it
@@ -27,7 +27,7 @@ src/
 ├── main.jsx                 Entry point: mounts <App /> and loads global CSS
 ├── App.jsx                  Page layout: header, conversation, input
 ├── api/
-│   └── mathemaApi.js        One function per backend endpoint (/health, /chat, /feedback)
+│   └── mathemusApi.js        One function per backend endpoint (/health, /chat, /feedback)
 ├── hooks/
 │   ├── useChat.js           Conversation state: messages, sending, rating replies
 │   └── useBackendHealth.js  Checks /health on load (and on click) and reports "ready", "offline", etc.
@@ -47,7 +47,7 @@ src/
 ```
 
 **Where state lives.** Components only display things and report clicks. All data
-logic is in the two hooks, and all network calls are in `api/mathemaApi.js`. To change
+logic is in the two hooks, and all network calls are in `api/mathemusApi.js`. To change
 what the backend receives, start there; to change how something looks, start in
 `components/`.
 

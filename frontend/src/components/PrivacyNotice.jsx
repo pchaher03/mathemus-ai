@@ -34,7 +34,7 @@ export default function PrivacyNotice({ onAccept }) {
           Before you start
         </h2>
         <p className="mt-3 leading-relaxed text-ink-muted">
-          Mathema is a research experiment about how people learn math. Here is what happens with what you write.
+          Mathemus AI is a research experiment about how people learn math. Here is what happens with what you write.
         </p>
 
         <ul className="mt-5 space-y-3 text-[15px] leading-relaxed text-ink-muted">
@@ -56,7 +56,7 @@ export default function PrivacyNotice({ onAccept }) {
 
         <div className="mt-8 flex flex-col-reverse items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
           <a href="#/about" className="rounded-sm text-center text-sm text-ink-muted underline-offset-4 hover:text-ink hover:underline">
-            Read more about Mathema
+            Read more about Mathemus AI
           </a>
           <button
             ref={agreeButtonRef}

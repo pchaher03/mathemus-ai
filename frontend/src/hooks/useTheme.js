@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 
 // Keep in sync with the inline script in index.html.
-const STORAGE_KEY = "mathema-theme";
+const STORAGE_KEY = "mathemus-theme";
 
 /**
  * Light ("paper") / dark ("chalkboard") theme.

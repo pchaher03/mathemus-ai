@@ -7,7 +7,7 @@ import { useCallback, useState } from "react";
  * accepted an older version will be asked again.
  */
 export const NOTICE_VERSION = "2026-12-11";
-const STORAGE_KEY = "mathema-privacy-accepted";
+const STORAGE_KEY = "mathemus-privacy-accepted";
 
 export function usePrivacyConsent() {
   const [accepted, setAccepted] = useState(() => localStorage.getItem(STORAGE_KEY) === NOTICE_VERSION);

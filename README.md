@@ -10,9 +10,9 @@ python3 -m venv .venv
 source .venv/bin/activate
 
 # 3. Install dependencies
-pip install -r src/mathema/requirements-dev.txt
+pip install -r src/mathemus/requirements-dev.txt
 
-uvicorn --app-dir src/mathema/app main:app --reload
+uvicorn --app-dir src/mathemus/app main:app --reload
 ```
 
 frontend

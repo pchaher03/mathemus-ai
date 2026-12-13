@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from "react";
-import { sendChatMessage, sendFeedback } from "../api/mathemaApi";
+import { sendChatMessage, sendFeedback } from "../api/mathemusApi";
 
-// Keep in sync with MAX_HISTORY_TURNS in src/mathema/app/schemas.py.
+// Keep in sync with MAX_HISTORY_TURNS in src/mathemus/app/schemas.py.
 const MAX_HISTORY_TURNS = 20;
 
 /**

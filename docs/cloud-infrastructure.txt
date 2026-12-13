@@ -1,7 +1,7 @@
-MATHEMA: CLOUD INFRASTRUCTURE AND DEPLOYMENT DECISIONS
+MATHEMUS AI: CLOUD INFRASTRUCTURE AND DEPLOYMENT DECISIONS
 
 1. CONTEXT
-Mathema is a research prototype: a math tutoring chatbot used to
+Mathemus AI is a research prototype: a math tutoring chatbot used to
 collect feedback on AI-assisted learning. Goals: low cost, low
 maintenance, easy to tear down, and a public URL that stays online.
 

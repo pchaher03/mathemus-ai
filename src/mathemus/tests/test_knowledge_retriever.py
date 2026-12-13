@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from src.mathema.app.knowledge_retriever import retrieve_relevant_notes
+from src.mathemus.app.knowledge_retriever import retrieve_relevant_notes
 
 
 def test_retrieve_relevant_notes_matches_topic_and_indented_bullets(tmp_path: Path) -> None:

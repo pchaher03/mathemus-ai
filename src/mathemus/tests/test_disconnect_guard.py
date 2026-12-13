@@ -2,7 +2,7 @@ import asyncio
 
 import pytest
 
-from src.mathema.app.disconnect_guard import ClientDisconnected, run_until_disconnect
+from src.mathemus.app.disconnect_guard import ClientDisconnected, run_until_disconnect
 
 
 class _FakeRequest:

@@ -7,7 +7,7 @@ import re
 from schemas import ChatRequest
 
 _IDENTITY_RE = re.compile(
-    r"\b(who|what)\s+(are\s+you|is\s+mathema)\b"
+    r"\b(who|what)\s+(are\s+you|is\s+mathemus(\s+ai)?)\b"
     r"|\bwhat\s+(can|do)\s+you\s+(do|offer|help\s+with)\b"
     r"|\bhow\s+do\s+you\s+work\b"
     r"|\byour\s+purpose\b",
@@ -22,7 +22,7 @@ _MATH_SIGNAL_RE = re.compile(
 )
 
 IDENTITY_REPLY = (
-    "I'm Mathema, a Socratic math tutor. Instead of handing out direct answers "
+    "I'm Mathemus AI, a Socratic math tutor. Instead of handing out direct answers "
     "or full solutions, I help you work through math problems step by step with "
     "guiding questions and hints. Share a math problem or topic you'd like to explore!"
 )

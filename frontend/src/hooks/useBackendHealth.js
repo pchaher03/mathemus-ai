@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { fetchHealth } from "../api/mathemaApi";
+import { fetchHealth } from "../api/mathemusApi";
 
 /**
  * Tracks whether the API and the local model (Ollama) are reachable.

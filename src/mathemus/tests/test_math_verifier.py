@@ -1,4 +1,4 @@
-from src.mathema.app.math_verifier import equations_equivalent, expressions_equivalent
+from src.mathemus.app.math_verifier import equations_equivalent, expressions_equivalent
 
 
 def test_valid_equation_step_is_equivalent() -> None:

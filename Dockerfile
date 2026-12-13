@@ -10,11 +10,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-COPY src/mathema/requirements.txt ./requirements.txt
+COPY src/mathemus/requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 
 # App code, prompt and knowledge notes (tests and data/ are left out by .dockerignore).
 COPY src/ ./src/
 
 EXPOSE 8000
-CMD ["uvicorn", "main:app", "--app-dir", "src/mathema/app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "main:app", "--app-dir", "src/mathemus/app", "--host", "0.0.0.0", "--port", "8000"]

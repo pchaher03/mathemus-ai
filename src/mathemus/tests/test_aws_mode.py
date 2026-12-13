@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 
 os.environ.setdefault("AWS_DEFAULT_REGION", "us-east-1")  # boto3 needs a region to build a client
 
-import src.mathema.app.main as main  # noqa: E402
+import src.mathemus.app.main as main  # noqa: E402
 from bedrock_client import _reply_text, to_converse  # noqa: E402
 
 client = TestClient(main.app)
@@ -80,12 +80,12 @@ def test_feedback_goes_to_dynamodb_when_table_is_set(monkeypatch: pytest.MonkeyP
         saved["table"] = table_name
         saved["rating"] = req.rating
 
-    monkeypatch.setattr(main, "FEEDBACK_TABLE", "mathema-feedback")
+    monkeypatch.setattr(main, "FEEDBACK_TABLE", "mathemus-ai-feedback")
     monkeypatch.setattr(main, "put_feedback", fake_put)
 
     res = client.post("/feedback", json={"message": "m", "reply": "r", "rating": "up"})
     assert res.status_code == 200
-    assert saved == {"table": "mathema-feedback", "rating": "up"}
+    assert saved == {"table": "mathemus-ai-feedback", "rating": "up"}
 
 
 def test_bedrock_error_becomes_generic_502(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -108,7 +108,7 @@ def test_feedback_dynamodb_failure_is_generic_502(monkeypatch: pytest.MonkeyPatc
     def failing_put(table_name, req) -> None:
         raise RuntimeError("ResourceNotFoundException: internal detail")
 
-    monkeypatch.setattr(main, "FEEDBACK_TABLE", "mathema-feedback")
+    monkeypatch.setattr(main, "FEEDBACK_TABLE", "mathemus-ai-feedback")
     monkeypatch.setattr(main, "put_feedback", failing_put)
 
     res = client.post("/feedback", json={"message": "m", "reply": "r", "rating": "down"})

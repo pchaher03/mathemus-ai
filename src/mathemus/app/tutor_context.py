@@ -11,7 +11,7 @@ from math_verifier import equations_equivalent, expressions_equivalent
 from schemas import ChatRequest
 from settings import RAG_MAX_SNIPPETS, SYSTEM_PROMPT
 
-logger = logging.getLogger("mathema.tutor")
+logger = logging.getLogger("mathemus.tutor")
 
 # Each check costs SymPy time, so only a few equations are checked per request.
 _MAX_EQUATIONS_CHECKED = 3

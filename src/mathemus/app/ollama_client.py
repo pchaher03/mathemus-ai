@@ -11,7 +11,7 @@ from settings import (
     MODEL,
 )
 
-logger = logging.getLogger("mathema.ollama")
+logger = logging.getLogger("mathemus.ollama")
 
 
 def base_url(chat_url: str = OLLAMA_URL) -> str:

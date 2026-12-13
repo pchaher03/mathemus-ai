@@ -9,5 +9,5 @@ infra
 data
 docs
 scripts
-src/mathema/tests
+src/mathemus/tests
 .context
