@@ -1,0 +1,9 @@
+# Terraform downloads and local state. Never commit state: it contains secrets.
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfplan
+
+# Personal values
+terraform.tfvars

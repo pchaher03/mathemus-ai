@@ -1,0 +1,7 @@
+# Copy this file to terraform.tfvars and fill it in.
+# terraform.tfvars is git-ignored, because it can hold personal details like your email.
+
+alert_email = "you@example.com"
+
+# Uncomment if `aws lambda get-account-settings` shows ConcurrentExecutions = 10 (new accounts):
+# api_max_concurrency = -1
